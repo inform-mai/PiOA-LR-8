@@ -28,20 +28,28 @@ s = input_sum()
 
 
 def min_count_coins(list_denominations: list[int], s: int):
-    count = 0
-    while s > 0:
-        if list_denominations:
-            dict_den_stock = {}
-            for denomination in list_denominations:
-                dict_den_stock[denomination] = s % denomination
-            best_denomination = min(dict_den_stock, key=dict_den_stock.get)
+    # Создаём список, где dp[i] = минимальное количество монет для суммы i
+    # Изначально заполняем большим числом (999999), чтобы показать "невозможно"
+    ways = [999999] * (s + 1)
 
-            count += s // best_denomination
-            s %= best_denomination
-        else:
-            return -1
+    # Для суммы 0 нужно 0 монет
+    ways[0] = 0
 
-    return count
+    # Проходим по всем суммам от 1 до s
+    for i in range(1, s + 1):
+        # Пробуем каждую монету
+        for coin in list_denominations:
+            # Если монета не больше текущей суммы
+            if coin <= i:
+                # Проверяем, можно ли улучшить результат
+                if ways[i - coin] + 1 < ways[i]:
+                    ways[i] = ways[i - coin] + 1
+
+    # Если для суммы s всё ещё 999999, значит размен невозможен
+    if ways[s] == 999999:
+        return -1
+    else:
+        return ways[s]
 
 
 count = min_count_coins(list_denominations, s)
